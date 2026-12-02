@@ -1,0 +1,48 @@
+name: headscale-app
+services:
+  headscale:
+    image: docker.io/headscale/headscale:0
+    restart: unless-stopped
+    container_name: headscale
+    read_only: true
+    tmpfs:
+      - /var/run/headscale
+    ports:
+      - "9090:9090"
+      - "41641:41641/udp" # WireGuard
+      - "8080:8080/tcp"
+    volumes:
+      - /opt/data-docker/headscale/config:/etc/headscale
+      - /opt/data-docker/headscale/data:/var/lib/headscale
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/etc/timezone:/etc/timezone:ro"
+    command: serve
+    healthcheck:
+      test: ["CMD", "headscale", "health"]
+    networks:
+      - proxy
+
+  headplane:
+    image: ghcr.io/tale/headplane:0
+    container_name: headplane
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "/bin/hp_healthcheck" ]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    networks:
+      - proxy
+    ports:
+      - "8082:3000"
+    volumes:
+      - "/opt/data-docker/headscale/config:/etc/headscale"
+      - "/opt/data-docker/headscale/headplane/config.yaml:/etc/headplane/config.yaml"
+      - "/opt/data-docker/headscale/headplane/data:/var/lib/headplane"
+
+networks:
+  proxy:
+    driver: bridge
+
+
