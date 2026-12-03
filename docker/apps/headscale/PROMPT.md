@@ -25,6 +25,7 @@ running Authentik** instance used as the OIDC identity provider.
    - https://headplane.net/install/docker
    - https://headscale.net/0.29.8/setup/install/container/
    - https://integrations.goauthentik.io/networking/headscale/
+
 2. Explain the topology (Traefik → Headscale and `/admin` → Headplane).
 3. Provide **complete, copy-pasteable Docker Compose files** and the full
    `config.yaml` for both Headscale and Headplane.
@@ -36,6 +37,9 @@ running Authentik** instance used as the OIDC identity provider.
    and injecting it into Headplane.
 7. Include verification steps and a compact table of common pitfalls.
 8. Keep prose minimal: short, useful descriptions only — no filler.
+9. phone or personal computer should connect with tailscale client for 1 day but after each 1 day you need to reconnect through oicd
+10. but server devices will have permanent connection with preauth keys
+11. dont add traefik labels in docker file i am using trafik dynamic.yml file for routing and service declaration
 
 ### Deliverable
 
