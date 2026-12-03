@@ -1,48 +1,50 @@
 name: headscale-app
+
 services:
   headscale:
-    image: docker.io/headscale/headscale:0
-    restart: unless-stopped
+    image: docker.io/headscale/headscale:v0.29.8
     container_name: headscale
+    restart: unless-stopped
     read_only: true
     tmpfs:
       - /var/run/headscale
-    ports:
-      - "9090:9090"
-      - "41641:41641/udp" # WireGuard
-      - "8080:8080/tcp"
-    volumes:
-      - /opt/data-docker/headscale/config:/etc/headscale
-      - /opt/data-docker/headscale/data:/var/lib/headscale
-      - "/etc/localtime:/etc/localtime:ro"
-      - "/etc/timezone:/etc/timezone:ro"
     command: serve
+    volumes:
+      # shared config dir: ro here, rw in headplane — SAME in-container path
+      - /opt/data-docker/headscale/config:/etc/headscale:ro
+      - /opt/data-docker/headscale/data:/var/lib/headscale
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
     healthcheck:
       test: ["CMD", "headscale", "health"]
     networks:
-      - proxy
+      - frontend-network
+    labels:
+      # Required by Headplane's Docker integration (NOT a Traefik label)
+      - "me.tale.headplane.target=headscale"
 
   headplane:
-    image: ghcr.io/tale/headplane:0
+    image: ghcr.io/tale/headplane:latest
     container_name: headplane
     restart: unless-stopped
+    depends_on:
+      - headscale
+    volumes:
+      - /opt/data-docker/headscale/headplane/config.yaml:/etc/headplane/config.yaml:ro
+      - /opt/data-docker/headscale/headplane/data:/var/lib/headplane
+      # Headscale config READ-WRITE at the same in-container path
+      - /opt/data-docker/headscale/config:/etc/headscale
+      # read-only docker socket for container restarts
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     healthcheck:
-      test: [ "CMD", "/bin/hp_healthcheck" ]
+      test: ["CMD", "/bin/hp_healthcheck"]
       interval: 30s
       timeout: 5s
       start_period: 5s
       retries: 3
     networks:
-      - proxy
-    ports:
-      - "8082:3000"
-    volumes:
-      - "/opt/data-docker/headscale/config:/etc/headscale"
-      - "/opt/data-docker/headscale/headplane/config.yaml:/etc/headplane/config.yaml"
-      - "/opt/data-docker/headscale/headplane/data:/var/lib/headplane"
+      - frontend-network
 
 networks:
-  proxy:
-    driver: bridge
-
-
+  frontend-network:
+    external: true

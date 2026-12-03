@@ -1,0 +1,37 @@
+# Headplane configuration — see README.md in this folder
+server:
+  host: "0.0.0.0"
+  port: 3000
+  base_path: "/admin"
+  # public HTTPS base URL, WITHOUT /admin
+  base_url: "https://headscale.example.com"
+  cookie_secret: "<32-char-secret>"
+  cookie_secure: true
+  cookie_max_age: 86400
+  data_path: "/var/lib/headplane"
+
+headscale:
+  url: "http://headscale:8080"
+  public_url: "https://headscale.example.com"
+  config_path: "/etc/headscale/config.yaml"
+  # fill after first start: headscale apikeys create --expiration 999d
+  api_key: "<fill-after-first-start>"
+
+integration:
+  agent:
+    enabled: true            # optional: node version/OS sync
+  docker:
+    enabled: true            # UI can edit DNS/tailnet settings & restart headscale
+    container_label: "me.tale.headplane.target=headscale"
+    socket: "unix:///var/run/docker.sock"
+
+oidc:
+  issuer: "https://authentik.example.com/application/o/<slug>/"
+  client_id: "<client-id>"
+  client_secret: "<client-secret>"
+  use_pkce: true
+  scope: "openid email profile"
+  use_end_session: true
+  # register https://headscale.example.com/admin/login?s=logout in the
+  # Authentik client to use RP-initiated logout
+  default_role: "member"     # first OIDC login becomes Owner

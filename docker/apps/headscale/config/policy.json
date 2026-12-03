@@ -1,0 +1,11 @@
+{
+  // tag:server devices are owned/managed by the local user "servers-admin"
+  "tagOwners": {
+    "tag:server": ["servers-admin"]
+  },
+
+  // default allow-all; extend as needed
+  "grants": [
+    { "src": ["*"], "dst": ["*"], "ip": ["*"] }
+  ]
+}
