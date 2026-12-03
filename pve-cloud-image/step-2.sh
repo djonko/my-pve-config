@@ -1,3 +1,4 @@
+!/bin/bash
 # 2_create_vm_template.sh
 #
 # Create a VM template

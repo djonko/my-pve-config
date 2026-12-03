@@ -1,3 +1,4 @@
+!/bin/bash
 # 1_customize_cloudimage.sh
 #
 # Fetch Debian 13 generic cloudimage and customize it to our needs
