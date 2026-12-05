@@ -2,7 +2,7 @@ name: portabase-agent
 services:
   app:
     container_name: portabase-agent
-    image: portabase/agent:1
+    image: portabase/agent:latest
     restart: always
     volumes:
       - /opt/data-docker/portabase-agent/databases.json:/config/config.json
